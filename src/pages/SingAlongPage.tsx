@@ -1,8 +1,14 @@
-import { useRef, useState } from 'react';
+import { useRef, useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { Play, Square } from 'lucide-react';
 import { useSettings } from '../contexts/SettingsContext';
 import { alphabetData } from '../data/alphabetData';
+
+// Preload all song files via Vite so they resolve to real URLs at runtime
+const songFiles = import.meta.glob('../assets/songs/*-song.mp3', {
+  eager: true,
+  as: 'url',
+}) as Record<string, string>;
 
 const SingAlongPage = () => {
   const { animationsEnabled, darkMode, highContrast, soundEnabled } = useSettings();
@@ -20,6 +26,13 @@ const SingAlongPage = () => {
     setCurrentLetter(null);
   };
 
+  // Stop any song that is playing if the global sound is turned off
+  useEffect(() => {
+    if (!soundEnabled) {
+      stopCurrentAudio();
+    }
+  }, [soundEnabled]);
+
   const handlePlaySong = (letter: string) => {
     if (!soundEnabled) return;
 
@@ -32,8 +45,16 @@ const SingAlongPage = () => {
     stopCurrentAudio();
 
     const upper = letter.toUpperCase();
-    // Songs are expected at: src/assets/songs/<Letter>-song.mp3, e.g. A-song.mp3
-    const audio = new Audio(`/src/assets/songs/${upper}-song.mp3`);
+    // Song files are named like '../assets/songs/A-song.mp3'
+    const key = `../assets/songs/${upper}-song.mp3`;
+    const url = songFiles[key];
+
+    console.log('Playing song for letter', upper, key, url);
+    if (!url) {
+      console.warn(`No song file found for key ${key}`);
+      return;
+    }
+    const audio = new Audio(url);
     audioRef.current = audio;
     setCurrentLetter(letter);
 

@@ -1,8 +1,13 @@
 import { motion } from 'framer-motion';
 import { Volume2 } from 'lucide-react';
 import { useSettings } from '../contexts/SettingsContext';
-// import { speakLetterWithExample, speakPhonicForLetter } from '../utils/speech';
 import { LetterData } from '../data/alphabetData';
+
+// Preload all per-letter audio files so Vite gives us real URLs
+const letterAudioFiles = import.meta.glob('../assets/audio/*.mp3', {
+  eager: true,
+  as: 'url',
+}) as Record<string, string>;
 
 interface LetterCardProps {
   letterData: LetterData;
@@ -14,8 +19,19 @@ const LetterCard = ({ letterData, onComplete }: LetterCardProps) => {
 
   const handleLetterClick = () => {
     if (soundEnabled) {
-      const audio = new Audio(`/src/assets/audio/${letterData.letter.toLowerCase()}.mp3`);
-      audio.play();
+      const key = `../assets/audio/${letterData.letter.toLowerCase()}.mp3`;
+      const url = letterAudioFiles[key];
+
+      if (!url) {
+        console.warn(`No audio file found for key ${key}`);
+        return;
+      }
+
+      console.log('Playing letter audio', key, url);
+      const audio = new Audio(url);
+      audio.play().catch((err) => {
+        console.error('Error playing letter audio', err);
+      });
     }
     if (onComplete) {
       onComplete();
