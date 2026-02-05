@@ -9,6 +9,25 @@ const letterAudioFiles = import.meta.glob('../assets/audio/*.mp3', {
   as: 'url',
 }) as Record<string, string>;
 
+// Cache Audio instances per letter so we don't recreate and
+// re-decode them on every click. This makes playback feel
+// much snappier in the deployed build.
+const letterAudioCache: Record<string, HTMLAudioElement> = {};
+
+// Kick off loading for all known letter audio files once the
+// module is evaluated in the browser. This helps avoid the
+// noticeable first-play delay after deploy.
+if (typeof window !== 'undefined') {
+  Object.entries(letterAudioFiles).forEach(([key, url]) => {
+    if (!letterAudioCache[key]) {
+      const audio = new Audio(url);
+      audio.preload = 'auto';
+      audio.load();
+      letterAudioCache[key] = audio;
+    }
+  });
+}
+
 interface LetterCardProps {
   letterData: LetterData;
   onComplete?: () => void;
@@ -28,7 +47,22 @@ const LetterCard = ({ letterData, onComplete }: LetterCardProps) => {
       }
 
       console.log('Playing letter audio', key, url);
-      const audio = new Audio(url);
+
+      // Reuse (and if needed, lazily create) a cached Audio
+      // element so playback starts as quickly as possible.
+      let audio = letterAudioCache[key];
+      if (!audio) {
+        audio = new Audio(url);
+        audio.preload = 'auto';
+        letterAudioCache[key] = audio;
+      }
+
+      try {
+        audio.currentTime = 0;
+      } catch {
+        // If reset fails for any reason, still attempt to play.
+      }
+
       audio.play().catch((err) => {
         console.error('Error playing letter audio', err);
       });

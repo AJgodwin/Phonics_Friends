@@ -11,7 +11,7 @@ interface SettingsContextType {
   setDarkMode: (enabled: boolean) => void;
 }
 
-const SettingsContext = createContext<SettingsContextType | undefined>(undefined);
+export const SettingsContext = createContext<SettingsContextType | undefined>(undefined);
 
 export const SettingsProvider = ({ children }: { children: ReactNode }) => {
   const [soundEnabled, setSoundEnabled] = useState(true);

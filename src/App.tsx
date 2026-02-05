@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { SettingsProvider } from './contexts/SettingsContext';
 import { ProgressProvider, useProgress } from './contexts/ProgressContext';
 import Navigation from './components/Navigation';
@@ -9,7 +9,9 @@ import WordBuilderPage from './pages/WordBuilderPage';
 import ProgressPage from './pages/ProgressPage';
 import SettingsPage from './pages/SettingsPage';
 import SingAlongPage from './pages/SingAlongPage';
+import GoalPlanPage from './pages/GoalPlanPage';
 import ErrorBoundary from './components/ErrorBoundary';
+import { warmupSpeech } from './utils/speech';
 
 function AppContent() {
   const [currentPage, setCurrentPage] = useState('home');
@@ -48,6 +50,8 @@ function AppContent() {
         );
       case 'settings':
         return <SettingsPage />;
+      case 'plan':
+        return <GoalPlanPage />;
       default:
         return <HomePage onNavigate={setCurrentPage} />;
     }
@@ -65,6 +69,13 @@ function AppContent() {
 }
 
 function App() {
+  // Warm up speech synthesis voices once on app mount so
+  // the first spoken feedback is as responsive as possible
+  // in the deployed (production) build.
+  useEffect(() => {
+    warmupSpeech();
+  }, []);
+
   return (
     <SettingsProvider>
       <ProgressProvider>

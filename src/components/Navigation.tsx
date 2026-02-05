@@ -1,4 +1,4 @@
-import { Home, BookOpen, Music, Pencil, Puzzle, Star, Settings } from 'lucide-react';
+import { Home, BookOpen, Music, Pencil, Puzzle, Star, Settings, ClipboardList } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { useSettings } from '../contexts/SettingsContext';
 
@@ -16,6 +16,7 @@ const Navigation = ({ currentPage, onNavigate }: NavigationProps) => {
     { id: 'sing', icon: Music, label: 'Sing' },
     { id: 'tracing', icon: Pencil, label: 'Trace' },
     { id: 'builder', icon: Puzzle, label: 'Build' },
+    { id: 'plan', icon: ClipboardList, label: 'Plan' },
     { id: 'progress', icon: Star, label: 'Progress' },
     { id: 'settings', icon: Settings, label: 'Settings' },
   ];

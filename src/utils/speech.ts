@@ -55,6 +55,18 @@ const ensureVoiceReady = (): Promise<SpeechSynthesisVoice | null> => {
   });
 };
 
+// Hint the browser to prepare voices early so the first
+// time we speak in production there is no long delay.
+export const warmupSpeech = () => {
+  if (typeof window === 'undefined') return;
+  if (!('speechSynthesis' in window)) return;
+  try {
+    void ensureVoiceReady();
+  } catch {
+    // If anything goes wrong, just skip warmup.
+  }
+};
+
 export const speak = (text: string, options: SpeakOptions = {}) => {
   if (!('speechSynthesis' in window)) return;
   try {
